@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FloraIQ — NUST CEME</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --green-50:#EAF3DE;--green-100:#C0DD97;--green-200:#97C459;--green-400:#639922;--green-600:#3B6D11;--green-800:#27500A;--green-900:#173404;
+  --teal-50:#E1F5EE;--teal-100:#9FE1CB;--teal-200:#5DCAA5;--teal-400:#1D9E75;--teal-600:#0F6E56;--teal-800:#085041;
+  --amber-50:#FAEEDA;--amber-400:#BA7517;--amber-800:#633806;
+  --red-50:#FCEBEB;--red-400:#E24B4A;--red-800:#791F1F;
+  --gray-50:#F1EFE8;--gray-100:#D3D1C7;--gray-200:#B4B2A9;--gray-400:#888780;--gray-600:#5F5E5A;--gray-800:#444441;--gray-900:#2C2C2A;
+  --bg:#0d1a0e;--bg2:#111f12;--bg3:#162118;--surface:#1a2e1b;--surface2:#1f3620;
+  --border:#2a4a2c;--border2:#3a5e3c;
+  --text:#e8f0e2;--text2:#9ab89c;--text3:#5a7a5c;
+  --accent:#5DCAA5;--accent2:#3B6D11;--gold:#EF9F27;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.7;min-height:100vh}
+
+nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--teal-400),var(--green-400));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-text{font-family:'Playfair Display',serif;font-size:20px;color:var(--text);letter-spacing:-0.02em}
+.logo-sub{font-size:11px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-top:-4px}
+.nav-tabs{display:flex;gap:4px}
+.tab{padding:8px 18px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:400;color:var(--text2);border:none;background:none;transition:all 0.2s}
+.tab:hover{color:var(--text);background:var(--surface)}
+.tab.active{color:var(--accent);background:var(--surface);font-weight:500}
+.nust-badge{font-size:11px;color:var(--text3);letter-spacing:0.06em;border:1px solid var(--border);padding:4px 10px;border-radius:20px}
+
+.page{display:none;padding:2rem}
+.page.active{display:block}
+
+/* HERO */
+.hero{text-align:center;padding:4rem 2rem 3rem;max-width:700px;margin:0 auto}
+.hero-eyebrow{font-size:12px;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem}
+.hero h1{font-family:'Playfair Display',serif;font-size:48px;line-height:1.15;color:var(--text);margin-bottom:1rem;letter-spacing:-0.02em}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero p{color:var(--text2);font-size:16px;margin-bottom:2rem;font-weight:300}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:var(--teal-400);color:#fff;border:none;padding:12px 28px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:500;transition:all 0.2s;font-family:'DM Sans',sans-serif}
+.btn-primary:hover{background:var(--teal-200);transform:translateY(-1px)}
+.btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border2);padding:12px 28px;border-radius:10px;cursor:pointer;font-size:14px;transition:all 0.2s;font-family:'DM Sans',sans-serif}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+
+/* STATS ROW */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:600px;margin:3rem auto}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;text-align:center}
+.stat-num{font-family:'Playfair Display',serif;font-size:32px;color:var(--accent);display:block}
+.stat-label{font-size:12px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-top:4px}
+
+/* FLOWER DB */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.section-title{font-family:'Playfair Display',serif;font-size:28px;color:var(--text)}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 14px;width:280px}
+.search-bar input{background:none;border:none;outline:none;color:var(--text);font-size:14px;width:100%;font-family:'DM Sans',sans-serif}
+.search-bar input::placeholder{color:var(--text3)}
+.search-icon{color:var(--text3);font-size:14px}
+
+.flowers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.flower-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:all 0.25s}
+.flower-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.flower-img{width:100%;height:180px;object-fit:cover;display:block;background:var(--surface2)}
+.flower-img-placeholder{width:100%;height:180px;display:flex;align-items:center;justify-content:center;font-size:64px;background:linear-gradient(135deg,var(--surface2),var(--bg3))}
+.flower-body{padding:1.25rem}
+.flower-common{font-family:'Playfair Display',serif;font-size:18px;color:var(--text);margin-bottom:2px}
+.flower-sci{font-size:12px;color:var(--text3);font-style:italic;margin-bottom:10px}
+.flower-desc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:12px}
+.flower-tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500}
+.tag-green{background:var(--green-900);color:var(--green-100);border:1px solid var(--green-800)}
+.tag-teal{background:var(--teal-800);color:var(--teal-100);border:1px solid var(--teal-600)}
+.tag-amber{background:var(--amber-800);color:var(--amber-50);border:1px solid var(--amber-400)}
+.tag-red{background:var(--red-800);color:var(--red-50);border:1px solid var(--red-400)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:2rem;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:20px;max-width:760px;width:100%;margin:auto}
+.modal-header{padding:1.5rem 2rem;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between}
+.modal-close{background:var(--surface);border:1px solid var(--border);color:var(--text2);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.modal-body{padding:2rem}
+.modal-img{width:100%;height:240px;object-fit:cover;border-radius:12px;margin-bottom:1.5rem;background:var(--surface2)}
+.modal-img-placeholder{width:100%;height:240px;display:flex;align-items:center;justify-content:center;font-size:80px;background:linear-gradient(135deg,var(--surface2),var(--bg3));border-radius:12px;margin-bottom:1.5rem}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+.detail-block{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem}
+.detail-block h4{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:8px}
+.detail-block p,.detail-block li{font-size:13px;color:var(--text2);line-height:1.7}
+.detail-block ul{padding-left:1rem}
+.full-width{grid-column:1/-1}
+.morph-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.morph-chip{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:12px;color:var(--text2)}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--border2);border-radius:20px;padding:3rem;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--surface);margin-bottom:1.5rem}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:rgba(29,158,117,0.05)}
+.upload-icon{font-size:48px;margin-bottom:1rem;display:block}
+.upload-zone h3{font-family:'Playfair Display',serif;font-size:22px;color:var(--text);margin-bottom:8px}
+.upload-zone p{color:var(--text3);font-size:14px}
+.file-input{display:none}
+
+.preview-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:1.5rem}
+.preview-img{width:100%;max-height:300px;object-fit:cover;display:block}
+.preview-footer{padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between}
+.preview-name{font-size:14px;color:var(--text2)}
+.analyze-btn{background:var(--teal-400);color:#fff;border:none;padding:10px 24px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.analyze-btn:hover{background:var(--teal-200)}
+.analyze-btn:disabled{opacity:0.5;cursor:not-allowed}
+
+.loading-state{text-align:center;padding:3rem;color:var(--text2)}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.report{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.report-header{padding:1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.confidence-badge{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:500}
+.conf-high{background:var(--green-900);color:var(--green-100);border:1px solid var(--green-800)}
+.conf-med{background:var(--amber-800);color:var(--amber-50)}
+.conf-low{background:var(--red-800);color:var(--red-50)}
+.report-body{padding:1.5rem}
+.report-section{margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+.report-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.report-section h3{font-size:12px;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent);margin-bottom:8px}
+.report-section p,.report-section li{font-size:14px;color:var(--text2);line-height:1.75}
+.report-section ul{padding-left:1.1rem}
+.report-section ul li{margin-bottom:3px}
+.risk-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;font-size:13px;margin-right:8px;margin-top:6px}
+.risk-low{background:var(--green-900);color:var(--green-100);border:1px solid var(--green-800)}
+.risk-med{background:var(--amber-800);color:var(--amber-50);border:1px solid var(--amber-400)}
+.risk-high{background:var(--red-800);color:var(--red-50);border:1px solid var(--red-400)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.vs-block{background:var(--bg3);border-radius:10px;padding:1rem}
+.vs-block h4{font-size:12px;font-weight:500;margin-bottom:8px}
+.vs-block.adv h4{color:var(--teal-200)}
+.vs-block.dis h4{color:var(--red-400)}
+
+.empty-report{text-align:center;padding:3rem;color:var(--text3)}
+.empty-report .big{font-size:48px;display:block;margin-bottom:1rem}
+
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:1.5rem 2rem;text-align:center;font-size:12px;color:var(--text3);margin-top:4rem}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="logo-icon">🌿</div>
+    <div>
+      <div class="logo-text">FloraIQ</div>
+      <div class="logo-sub">NUST CEME · Botanical AI</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="tab active" onclick="showPage('home')">Home</button>
+    <button class="tab" onclick="showPage('database')">Flower Database</button>
+    <button class="tab" onclick="showPage('analyze')">AI Analysis</button>
+  </div>
+  <div class="nust-badge">EDU PLATFORM</div>
+</nav>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-eyebrow">University Botanical Intelligence System</div>
+    <h1>Identify & Explore<br><em>Pakistan's Flora</em></h1>
+    <p>An AI-powered plant recognition platform for NUST CEME students. Explore the curated flower database or upload an image for instant botanical analysis.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="showPage('analyze')">Upload & Analyze</button>
+      <button class="btn-secondary" onclick="showPage('database')">Browse Database</button>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat-card"><span class="stat-num">12</span><div class="stat-label">Flowers Catalogued</div></div>
+    <div class="stat-card"><span class="stat-num">AI</span><div class="stat-label">Powered Analysis</div></div>
+    <div class="stat-card"><span class="stat-num">∞</span><div class="stat-label">Uploads Supported</div></div>
+  </div>
+</div>
+
+<!-- DATABASE -->
+<div id="page-database" class="page">
+  <div class="section-header">
+    <h2 class="section-title">Flower Database</h2>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Search flowers..." oninput="filterFlowers()">
+    </div>
+  </div>
+  <div class="flowers-grid" id="flowers-grid"></div>
+</div>
+
+<!-- ANALYZE -->
+<div id="page-analyze" class="page">
+  <div style="max-width:800px;margin:0 auto">
+    <h2 class="section-title" style="margin-bottom:0.5rem">AI Image Analysis</h2>
+    <p style="color:var(--text3);font-size:14px;margin-bottom:1.5rem">Upload a flower image to receive a structured botanical report powered by Claude AI.</p>
+
+    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()" ondragover="handleDrag(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+      <input type="file" class="file-input" id="file-input" accept="image/*" onchange="handleFile(event)">
+      <span class="upload-icon">🌸</span>
+      <h3>Drop your flower image here</h3>
+      <p>or click to browse — JPG, PNG, WEBP supported</p>
+    </div>
+
+    <div class="preview-box" id="preview-box" style="display:none">
+      <img id="preview-img" class="preview-img" alt="Preview">
+      <div class="preview-footer">
+        <span class="preview-name" id="preview-name"></span>
+        <button class="analyze-btn" id="analyze-btn" onclick="analyzeImage()">Analyze with AI →</button>
+      </div>
+    </div>
+
+    <div id="analysis-output">
+      <div class="empty-report">
+        <span class="big">🔬</span>
+        <p>Upload an image above to generate a botanical report.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FLOWER MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<footer>FloraIQ · NUST CEME Plant Recognition System · Built for academic use · Powered by Anthropic Claude</footer>
+
+<script>
+const FLOWERS = [
+  {
+    id:1, emoji:"🌹", name:"Rose", sci:"Rosa indica", family:"Rosaceae", genus:"Rosa",
+    color:"Red, pink, white, yellow", shape:"Radially symmetric", petals:"5 petals (wild), many in cultivars",
+    desc:"One of the world's most cultivated ornamental flowers, prized for its fragrance and beauty.",
+    medicinal:"Rose water for skin inflammation; rose hip tea for vitamin C; petals in Ayurvedic medicine.",
+    industrial:"Perfume industry (rose oil/attar); rose water in cosmetics; food flavoring.",
+    ecological:"Pollinator attractant; thorny stems provide wildlife habitat.",
+    advantages:["Rich in antioxidants","Widely used in aromatherapy","Supports local honey production"],
+    disadvantages:["Thorns cause physical injury","Some cultivars invasive","Pesticide-heavy cultivation"],
+    habitat:"Temperate regions; grown in all of Pakistan including Quetta and Lahore.",
+    pakistan:"Cultivated extensively in Punjab; rose water (gulab jal) used in cooking and religious ceremonies.",
+    tags:["medicinal","ornamental","edible"]
+  },
+  {
+    id:2, emoji:"🌻", name:"Sunflower", sci:"Helianthus annuus", family:"Asteraceae", genus:"Helianthus",
+    color:"Bright yellow with dark brown center", shape:"Large composite head", petals:"Ray florets around disc florets",
+    desc:"A tall annual plant known for its large golden flowers that track sunlight (heliotropism).",
+    medicinal:"Seeds rich in Vitamin E; oil used for cardiovascular health; anti-inflammatory properties.",
+    industrial:"Sunflower oil major cooking oil; seeds for snacks; stalks for biofuel.",
+    ecological:"Phytoremediation — absorbs heavy metals from soil; excellent pollinator plant.",
+    advantages:["High-yield oil crop","Drought tolerant","Phytoremediation potential"],
+    disadvantages:["Allelopathic to some crops","Rapid water consumption","Can become weedy"],
+    habitat:"Native to North America; grown in temperate to semi-arid climates.",
+    pakistan:"Grown in Punjab and KPK as an oil crop; Pakistan imports most sunflower oil.",
+    tags:["industrial","ecological","edible"]
+  },
+  {
+    id:3, emoji:"🌺", name:"Hibiscus", sci:"Hibiscus rosa-sinensis", family:"Malvaceae", genus:"Hibiscus",
+    color:"Red, pink, orange, yellow, white", shape:"Funnel-shaped, single or double", petals:"5 overlapping petals",
+    desc:"Tropical flowering shrub widely cultivated for its large showy flowers and medicinal uses.",
+    medicinal:"Hibiscus tea lowers blood pressure; petals used for hair care; diuretic properties.",
+    industrial:"Bast fiber from stems used in rope and paper; natural dye from flowers.",
+    ecological:"Attracts hummingbirds and butterflies; drought tolerant landscaping.",
+    advantages:["Medicinal antihypertensive properties","Natural dye source","Easy cultivation"],
+    disadvantages:["Toxic to cats and dogs","Can become invasive in tropical zones","Short flower lifespan"],
+    habitat:"Tropical and subtropical regions; grows well in Sindh and southern Punjab.",
+    pakistan:"Used in Unani medicine; popular garden ornamental in Karachi and Lahore.",
+    tags:["medicinal","ornamental","industrial"]
+  },
+  {
+    id:4, emoji:"🌷", name:"Tulip", sci:"Tulipa gesneriana", family:"Liliaceae", genus:"Tulipa",
+    color:"Red, purple, yellow, white, striped", shape:"Cup-shaped, erect", petals:"3 petals + 3 sepals (tepals)",
+    desc:"Spring bulbous perennial native to Central Asia, known for its perfect cup-shaped blooms.",
+    medicinal:"Bulbs historically used as food; extracts studied for anti-fungal properties.",
+    industrial:"Major cut flower export commodity worldwide; essential in horticulture industry.",
+    ecological:"Early spring pollinator resource; bulbs provide food for rodents.",
+    advantages:["High economic value in horticulture","Wide color variety","Disease-resistant bulbs"],
+    disadvantages:["Toxic if ingested (especially bulbs)","Short bloom period","Requires cold stratification"],
+    habitat:"Temperate mountain regions; native to Central Asia and Turkey.",
+    pakistan:"Grown in NWFP (KPK) highlands; wild species found in Chitral and Swat valleys.",
+    tags:["ornamental","toxic"]
+  },
+  {
+    id:5, emoji:"💐", name:"Jasmine", sci:"Jasminum officinale", family:"Oleaceae", genus:"Jasminum",
+    color:"White, sometimes yellow", shape:"Tubular star-shaped", petals:"5–9 petals",
+    desc:"Fragrant climbing shrub whose flowers are among the most fragrant in the world. National flower of Pakistan.",
+    medicinal:"Used in anxiety relief aromatherapy; antiseptic properties; jasmine tea for relaxation.",
+    industrial:"Perfume industry cornerstone; jasmine absolute used in luxury fragrances.",
+    ecological:"Night-blooming attracts moths; supports biodiversity in gardens.",
+    advantages:["National flower — cultural significance","Powerful aromatherapy benefits","Easy to grow in warm climates"],
+    disadvantages:["Can become invasive","Some species mildly toxic","Attracts certain pests"],
+    habitat:"Warm temperate and tropical climates; thrives across Pakistan.",
+    pakistan:"National flower of Pakistan (Chameli); used in garlands, religious offerings, and traditional medicine.",
+    tags:["national","medicinal","ornamental"]
+  },
+  {
+    id:6, emoji:"🌼", name:"Marigold", sci:"Tagetes erecta", family:"Asteraceae", genus:"Tagetes",
+    color:"Orange, yellow, golden", shape:"Dense globular head", petals:"Multiple ray florets",
+    desc:"Annual flower with pungent scent, widely used in religious ceremonies and as a natural pesticide.",
+    medicinal:"Wound healing; anti-fungal; used for skin conditions; lutein-rich (eye health).",
+    industrial:"Natural yellow dye; poultry feed for egg yolk coloration; pharmaceuticals.",
+    ecological:"Natural nematode repellent; pest deterrent in companion planting.",
+    advantages:["Natural pest control","Medicinal wound healing","Cheap to cultivate"],
+    disadvantages:["Strong odor disliked by many","Mildly toxic to small animals","Short shelf life cut flower"],
+    habitat:"Grows in tropical to subtropical regions; very common across South Asia.",
+    pakistan:"Extensively used in weddings, religious functions (mela); grown in Punjab and KPK.",
+    tags:["medicinal","ecological","cultural"]
+  },
+  {
+    id:7, emoji:"🪷", name:"Lotus", sci:"Nelumbo nucifera", family:"Nelumbonaceae", genus:"Nelumbo",
+    color:"Pink, white", shape:"Multi-petaled, symmetric, rising from water", petals:"Many layered oval petals",
+    desc:"Sacred aquatic plant revered across South and East Asia, known for rising pure from muddy water.",
+    medicinal:"Seeds, roots, and leaves used in Traditional Chinese and Ayurvedic medicine for heart and kidney health.",
+    industrial:"Lotus fiber textiles (rare luxury); seeds sold as food; leaves as biodegradable wrapping.",
+    ecological:"Water oxygenator; habitat for aquatic life; bioremediator in ponds.",
+    advantages:["Every part edible or medicinal","Cultural and spiritual significance","Improves water quality"],
+    disadvantages:["Invasive in non-native water bodies","Requires still water habitat","Difficult to transplant"],
+    habitat:"Tropical Asia; grows in ponds, lakes, and slow-moving water.",
+    pakistan:"Found in wetlands of Sindh and Punjab; used in traditional Unani medicine.",
+    tags:["medicinal","aquatic","sacred"]
+  },
+  {
+    id:8, emoji:"🌸", name:"Cherry Blossom", sci:"Prunus serrulata", family:"Rosaceae", genus:"Prunus",
+    color:"Pink, white", shape:"5-petaled flat flower, clustered", petals:"5 delicate petals",
+    desc:"Iconic East Asian flowering tree; symbol of transience and beauty in Japanese culture (sakura).",
+    medicinal:"Bark extracts with anti-inflammatory properties; leaves used in herbal wrapping.",
+    industrial:"Ornamental horticulture; tourism driver; used in cosmetics (sakura extracts).",
+    ecological:"Early spring pollinator resource; fruit (cherries) feeds wildlife.",
+    advantages:["Major tourism and cultural value","Spring pollinator support","Edible fruit varieties"],
+    disadvantages:["Short bloom window (1–2 weeks)","Bark/leaves mildly cyanogenic","Vulnerable to fungal disease"],
+    habitat:"Temperate climates; native to East Asia; grown in northern Pakistan.",
+    pakistan:"Found in Gilgit-Baltistan; cherry blossom festivals held in Hunza attract significant tourism.",
+    tags:["ornamental","tourism","ecological"]
+  },
+  {
+    id:9, emoji:"🌾", name:"Saffron Crocus", sci:"Crocus sativus", family:"Iridaceae", genus:"Crocus",
+    color:"Purple with red-orange stigmas", shape:"Goblet-shaped", petals:"6 tepals",
+    desc:"The source of saffron spice — the world's most expensive spice by weight — from its dried stigmas.",
+    medicinal:"Antidepressant properties; used for PMS; antioxidant; studied for Alzheimer's prevention.",
+    industrial:"Saffron spice for culinary use; natural dye; pharmaceutical research.",
+    ecological:"Autumn pollinator; corm propagation; drought adapted.",
+    advantages:["Extremely high economic value","Potent antidepressant","Low water requirement"],
+    disadvantages:["Extremely labor-intensive harvest","Toxic in very large doses","Climate-sensitive crop"],
+    habitat:"Dry, continental climates; native to Southwest Asia and Mediterranean.",
+    pakistan:"Grown in Ziarat, Balochistan and parts of Kashmir; export potential underutilized.",
+    tags:["spice","medicinal","high-value"]
+  },
+  {
+    id:10, emoji:"🌿", name:"Chamomile", sci:"Matricaria chamomilla", family:"Asteraceae", genus:"Matricaria",
+    color:"White ray petals, yellow disc center", shape:"Small daisy-like", petals:"White ray florets",
+    desc:"Aromatic herb with daisy-like flowers, one of the most ancient and widely used medicinal plants.",
+    medicinal:"Sleep aid, anti-anxiety, digestive aid; topical anti-inflammatory; chamomile tea widely consumed.",
+    industrial:"Cosmetics (soothing skin products); herbal tea industry; essential oil.",
+    ecological:"Companion plant improving nearby crop health; attracts beneficial insects.",
+    advantages:["Powerful natural sedative","Anti-inflammatory skincare","Easy to grow organically"],
+    disadvantages:["Allergic reactions in ragweed-sensitive individuals","Can cause miscarriage in excess","Invasive in some regions"],
+    habitat:"Temperate Europe and Asia; grows in disturbed soils and fields.",
+    pakistan:"Grown in KPK and Punjab; chamomile tea increasingly popular; exported as herbal product.",
+    tags:["medicinal","herbal","export"]
+  },
+  {
+    id:11, emoji:"🌵", name:"Aloe Vera Flower", sci:"Aloe barbadensis miller", family:"Asphodelaceae", genus:"Aloe",
+    color:"Yellow to orange tubular spikes", shape:"Tubular raceme on tall spike", petals:"Fused tubular tepals",
+    desc:"While known as a succulent, aloe vera produces striking tubular flower spikes rich in nectar.",
+    medicinal:"Gel from leaves: wound healing, burns, skincare; flowers edible; anti-inflammatory.",
+    industrial:"Major cosmetics and skincare ingredient; pharmaceutical gels; health drinks.",
+    ecological:"Drought-adapted; provides nectar for sunbirds; minimal water requirements.",
+    advantages:["Multi-industry applications","Grows in arid conditions","Highly medicinal"],
+    disadvantages:["Oral aloe latex is a strong laxative","Toxic to cats and dogs","Slow growth"],
+    habitat:"Arid and semi-arid regions; thrives in Sindh, Balochistan, and southern Punjab.",
+    pakistan:"Commercially grown in Sindh; used extensively in local cosmetics and herbal medicine.",
+    tags:["medicinal","cosmetic","arid"]
+  },
+  {
+    id:12, emoji:"🌱", name:"Lavender", sci:"Lavandula angustifolia", family:"Lamiaceae", genus:"Lavandula",
+    color:"Purple-blue", shape:"Spike with whorled florets", petals:"Bilabiate (2-lipped) small flowers",
+    desc:"Aromatic Mediterranean shrub prized for its calming scent and wide therapeutic applications.",
+    medicinal:"Anxiety reduction; sleep improvement; antiseptic; analgesic; used in aromatherapy.",
+    industrial:"Perfumery; cosmetics; culinary herb; lavender essential oil production.",
+    ecological:"Drought tolerant; major pollinator plant; prevents soil erosion on slopes.",
+    advantages:["Potent stress-relief properties","Repels mosquitoes naturally","Drought tolerant crop"],
+    disadvantages:["Can cause hormonal disruption (prepubertal boys)","Allergic dermatitis in some","Limited to cool climates in Pakistan"],
+    habitat:"Dry, rocky, well-drained soils; Mediterranean climate.",
+    pakistan:"Limited cultivation in Gilgit-Baltistan highland areas; high import potential for oil.",
+    tags:["medicinal","aromatic","export"]
+  }
+];
+
+let currentFile = null;
+let currentBase64 = null;
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>{
+    if(t.textContent.toLowerCase().includes(id==='home'?'home':id==='database'?'database':'ai')) t.classList.add('active');
+  });
+  if(id==='database') renderFlowers(FLOWERS);
+}
+
+function renderFlowers(list){
+  const grid = document.getElementById('flowers-grid');
+  grid.innerHTML = list.map(f=>`
+    <div class="flower-card" onclick="openModal(${f.id})">
+      <div class="flower-img-placeholder">${f.emoji}</div>
+      <div class="flower-body">
+        <div class="flower-common">${f.name}</div>
+        <div class="flower-sci">${f.sci}</div>
+        <div class="flower-desc">${f.desc}</div>
+        <div class="flower-tags">${f.tags.map(t=>`<span class="tag tag-${tagColor(t)}">${t}</span>`).join('')}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function tagColor(t){
+  const map={medicinal:'teal',ornamental:'green',industrial:'amber',toxic:'red',ecological:'green',cultural:'green',national:'teal',sacred:'amber',aquatic:'teal',herbal:'teal','high-value':'amber',spice:'amber',cosmetic:'green',arid:'amber',export:'teal',aromatic:'green',tourism:'teal',edible:'green'};
+  return map[t]||'green';
+}
+
+function filterFlowers(){
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const filtered = FLOWERS.filter(f=>f.name.toLowerCase().includes(q)||f.sci.toLowerCase().includes(q)||f.tags.some(t=>t.includes(q)));
+  renderFlowers(filtered);
+}
+
+function openModal(id){
+  const f = FLOWERS.find(x=>x.id===id);
+  if(!f) return;
+  document.getElementById('modal-content').innerHTML = `
+    <div class="modal-header">
+      <div>
+        <div class="flower-common" style="font-size:24px;font-family:'Playfair Display',serif">${f.name}</div>
+        <div class="flower-sci">${f.sci}</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-img-placeholder">${f.emoji}</div>
+      <p style="color:var(--text2);margin-bottom:1.5rem;font-size:14px">${f.desc}</p>
+      <div class="detail-grid">
+        <div class="detail-block">
+          <h4>Morphology</h4>
+          <div class="morph-chips">
+            <span class="morph-chip">🎨 ${f.color}</span>
+            <span class="morph-chip">⬡ ${f.shape}</span>
+            <span class="morph-chip">🌸 ${f.petals}</span>
+          </div>
+        </div>
+        <div class="detail-block">
+          <h4>Classification</h4>
+          <p><strong style="color:var(--text)">Family:</strong> ${f.family}<br>
+          <strong style="color:var(--text)">Genus:</strong> ${f.genus}</p>
+        </div>
+        <div class="detail-block">
+          <h4>Medicinal Uses</h4>
+          <p>${f.medicinal}</p>
+        </div>
+        <div class="detail-block">
+          <h4>Industrial Uses</h4>
+          <p>${f.industrial}</p>
+        </div>
+        <div class="detail-block">
+          <h4>Advantages</h4>
+          <ul>${f.advantages.map(a=>`<li>${a}</li>`).join('')}</ul>
+        </div>
+        <div class="detail-block">
+          <h4>Disadvantages</h4>
+          <ul>${f.disadvantages.map(a=>`<li>${a}</li>`).join('')}</ul>
+        </div>
+        <div class="detail-block full-width">
+          <h4>Habitat & Climate</h4>
+          <p>${f.habitat}</p>
+        </div>
+        <div class="detail-block full-width">
+          <h4>Uses in Pakistan</h4>
+          <p>${f.pakistan}</p>
+        </div>
+        <div class="detail-block full-width">
+          <h4>Ecological Role</h4>
+          <p>${f.ecological}</p>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e){
+  if(!e||e.target===document.getElementById('modal')) document.getElementById('modal').classList.remove('open');
+}
+
+function handleDrag(e){e.preventDefault();document.getElementById('upload-zone').classList.add('drag')}
+function handleDragLeave(){document.getElementById('upload-zone').classList.remove('drag')}
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if(file && file.type.startsWith('image/')) processFile(file);
+}
+function handleFile(e){ const file = e.target.files[0]; if(file) processFile(file); }
+
+function processFile(file){
+  currentFile = file;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    currentBase64 = ev.target.result.split(',')[1];
+    document.getElementById('preview-img').src = ev.target.result;
+    document.getElementById('preview-name').textContent = file.name;
+    document.getElementById('preview-box').style.display = 'block';
+    document.getElementById('analysis-output').innerHTML = `<div class="empty-report"><span class="big">✅</span><p>Image loaded. Click "Analyze with AI" to generate your report.</p></div>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function analyzeImage(){
+  if(!currentBase64) return;
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled = true;
+  btn.textContent = 'Analyzing...';
+  document.getElementById('analysis-output').innerHTML = `<div class="loading-state"><div class="spinner"></div><p>Claude is examining your flower image...<br><span style="font-size:12px;color:var(--text3)">Generating full botanical report</span></p></div>`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1500,
+        messages:[{
+          role:'user',
+          content:[
+            {type:'image',source:{type:'base64',media_type:currentFile.type||'image/jpeg',data:currentBase64}},
+            {type:'text',text:`You are a university-level botanical AI system for NUST CEME Pakistan. Analyze this flower image and respond ONLY with a JSON object (no markdown, no backticks, no preamble). Use this exact schema:
+{
+  "identified_name": "Common name",
+  "scientific_name": "Scientific name",
+  "confidence": "High|Medium|Low",
+  "likely_match": true|false,
+  "description": "2-sentence description",
+  "morphology": {
+    "color": "color description",
+    "shape": "shape description",
+    "petal_structure": "petal description"
+  },
+  "classification": {
+    "family": "family name",
+    "genus": "genus name"
+  },
+  "applications": {
+    "medicinal": "medicinal uses",
+    "industrial": "industrial uses",
+    "ecological": "ecological role"
+  },
+  "advantages": ["advantage 1","advantage 2","advantage 3"],
+  "disadvantages": ["disadvantage 1","disadvantage 2"],
+  "risk_assessment": {
+    "toxicity": "Low|Medium|High",
+    "invasiveness": "Low|Medium|High",
+    "allergies": "description"
+  },
+  "pakistan_uses": "specific uses and significance in Pakistan context",
+  "habitat": "region and climate"
+}`}
+          ]
+        }]
+      })
+    });
+    const data = await response.json();
+    const rawText = data.content.map(i=>i.text||'').join('');
+    let report;
+    try { report = JSON.parse(rawText.replace(/```json|```/g,'').trim()); }
+    catch(e){ throw new Error('Could not parse AI response.'); }
+    renderReport(report);
+  } catch(err) {
+    document.getElementById('analysis-output').innerHTML = `<div class="empty-report"><span class="big">⚠️</span><p style="color:var(--red-400)">Analysis failed: ${err.message}</p><p style="font-size:13px;margin-top:8px">Please try again or check your connection.</p></div>`;
+  }
+  btn.disabled = false;
+  btn.textContent = 'Analyze with AI →';
+}
+
+function renderReport(r){
+  const confClass = r.confidence==='High'?'conf-high':r.confidence==='Medium'?'conf-med':'conf-low';
+  const riskColor = v=>v==='Low'?'risk-low':v==='Medium'?'risk-med':'risk-high';
+  document.getElementById('analysis-output').innerHTML = `
+<div class="report">
+  <div class="report-header">
+    <div>
+      <div style="font-family:'Playfair Display',serif;font-size:22px;color:var(--text)">${r.identified_name}${r.likely_match?'<span style="font-size:14px;color:var(--text3);font-family:DM Sans,sans-serif;margin-left:8px;font-style:italic">(likely match)</span>':''}</div>
+      <div style="font-size:13px;color:var(--text3);font-style:italic">${r.scientific_name}</div>
+    </div>
+    <span class="confidence-badge ${confClass}">${r.confidence} Confidence</span>
+  </div>
+  <div class="report-body">
+    <div class="report-section">
+      <h3>Overview</h3>
+      <p>${r.description}</p>
+    </div>
+    <div class="report-section">
+      <h3>Morphological Characteristics</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
+        <span class="morph-chip" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:13px;color:var(--text2)">🎨 ${r.morphology.color}</span>
+        <span class="morph-chip" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:13px;color:var(--text2)">⬡ ${r.morphology.shape}</span>
+        <span class="morph-chip" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:13px;color:var(--text2)">🌸 ${r.morphology.petal_structure}</span>
+      </div>
+    </div>
+    <div class="report-section">
+      <h3>Classification</h3>
+      <p><strong style="color:var(--text)">Family:</strong> ${r.classification.family} &nbsp;|&nbsp; <strong style="color:var(--text)">Genus:</strong> ${r.classification.genus}</p>
+    </div>
+    <div class="report-section">
+      <h3>Practical Applications</h3>
+      <ul>
+        <li><strong style="color:var(--teal-200)">Medicinal:</strong> ${r.applications.medicinal}</li>
+        <li><strong style="color:var(--green-200)">Industrial:</strong> ${r.applications.industrial}</li>
+        <li><strong style="color:var(--teal-100)">Ecological:</strong> ${r.applications.ecological}</li>
+      </ul>
+    </div>
+    <div class="report-section">
+      <h3>Advantages vs Disadvantages</h3>
+      <div class="two-col">
+        <div class="vs-block adv">
+          <h4>✅ Advantages</h4>
+          <ul>${r.advantages.map(a=>`<li style="font-size:13px;color:var(--text2)">${a}</li>`).join('')}</ul>
+        </div>
+        <div class="vs-block dis">
+          <h4>⚠️ Disadvantages</h4>
+          <ul>${r.disadvantages.map(d=>`<li style="font-size:13px;color:var(--text2)">${d}</li>`).join('')}</ul>
+        </div>
+      </div>
+    </div>
+    <div class="report-section">
+      <h3>Risk Assessment</h3>
+      <span class="${riskColor(r.risk_assessment.toxicity)} risk-chip">☠️ Toxicity: ${r.risk_assessment.toxicity}</span>
+      <span class="${riskColor(r.risk_assessment.invasiveness)} risk-chip">🌱 Invasiveness: ${r.risk_assessment.invasiveness}</span>
+      <p style="margin-top:10px;font-size:13px">Allergy note: ${r.risk_assessment.allergies}</p>
+    </div>
+    <div class="report-section">
+      <h3>Habitat & Climate</h3>
+      <p>${r.habitat}</p>
+    </div>
+    <div class="report-section">
+      <h3>Suggested Uses in Pakistan</h3>
+      <p>${r.pakistan_uses}</p>
+    </div>
+  </div>
+</div>`;
+}
+
+renderFlowers(FLOWERS);
+</script>
+</body>
+</html>
